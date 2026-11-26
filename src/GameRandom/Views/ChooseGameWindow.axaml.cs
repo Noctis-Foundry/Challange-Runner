@@ -25,11 +25,11 @@ public sealed partial class ChooseGameWindow : WindowBase<ChooseGameViewModel>
         InitializeProcessingHandler();
     }
 
-    public void LoadData(AppSavedContext appSavedContext, byte[] imageBytes)
+    public void LoadData(SteamGameContext steamGameContext, byte[] imageBytes)
     {
         if (DataContext is ChooseGameViewModel viewModel)
         {
-            viewModel.LoadGameInfo(appSavedContext, imageBytes);
+            viewModel.LoadGameInfo(steamGameContext, imageBytes);
         }
     }
 

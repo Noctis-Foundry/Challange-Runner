@@ -4,11 +4,11 @@ using GameRandom.AvaloniaConverters;
 
 namespace GameRandom.Scripts.RollGameSystem.GenerateGames;
 
-public class AppSavedContext
+public class SteamGameContext
 {
     public int AppId { get; set; }
     public int AppReleaseYear { get; set;}
-    public string AppName { get; set;}
+    public string GameName { get; set;}
     public string AppDescription { get; set;}
     public string HeaderImage { get; set;}
 

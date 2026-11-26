@@ -187,7 +187,7 @@ public sealed class RollGameViewModel : ViewModelBase
     /// <param name="savedGame">Game data.</param>
     /// <param name="filter">Active filters.</param>
     /// <returns>True if the game matches the filters, otherwise False.</returns>
-    private bool FilterGame(AppSavedContext savedGame, FilterOutputData filter)
+    private bool FilterGame(SteamGameContext savedGame, FilterOutputData filter)
     {
         if (filter.Categories.Count > 0 && !filter.Categories.Any(c => savedGame.AppCategories.Contains(c)))
             return false;

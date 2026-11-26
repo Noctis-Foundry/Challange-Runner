@@ -82,7 +82,7 @@ public sealed class ChooseGameActions : BaseModelService, IChooseGame
         {
             AppHeaderImage = webpBytes,
             AppId = appInfo!.AppData.AppId,
-            AppName = appInfo.AppData.AppName,
+            AppName = appInfo.AppData.GameName,
             BeginTime = startDate,
             Comment = "Default",
             EndTime = endDate,

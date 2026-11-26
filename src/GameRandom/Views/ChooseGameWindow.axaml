@@ -30,7 +30,7 @@
 
             <!-- Game name -->
             <Border Grid.Row="0" Grid.Column="0" Classes="WindowTextBorder CurrentGameTextBorder">
-                <TextBlock Text="{Binding AppInfo.AppData.AppName, StringFormat='Name: {0}',
+                <TextBlock Text="{Binding AppInfo.AppData.GameName, StringFormat='Name: {0}',
                                       TargetNullValue='Name: Empty', FallbackValue='Failed to find app name'}"
                                      Classes="WindowTextBlock CurrentGameTextBlock" x:Name="GameName" />
             </Border>

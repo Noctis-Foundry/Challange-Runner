@@ -6,5 +6,5 @@ namespace GameRandom.Scripts.RollGameSystem;
 public struct GenerateGameStruct
 {
     public GenerationStatusCode StatusCode;
-    public AppSavedContext? AppSavedContext;
+    public SteamGameContext? AppSavedContext;
 }

@@ -60,7 +60,7 @@ public sealed class GenerateGameFromUserLib : GenerateStrategyAbstract
         if (currentGameFromAppId.ValueKind == JsonValueKind.Undefined)
             return await _steamWebApi.GetGameFromStore(appId);
 
-        var app = currentGameFromAppId.Deserialize<AppSavedContext>(JsonSerializerOptions());
+        var app = currentGameFromAppId.Deserialize<SteamGameContext>(JsonSerializerOptions());
 
         if (app is not null && CheckGameInNonGameTypes(app))
             return new GenerateGameStruct { StatusCode = GenerationStatusCode.Successes, AppSavedContext = app};
@@ -99,7 +99,7 @@ public sealed class GenerateGameFromUserLib : GenerateStrategyAbstract
         return await GenerateGamesFromWeb(document);
     }
 
-    private bool CheckGameInNonGameTypes(AppSavedContext app)
+    private bool CheckGameInNonGameTypes(SteamGameContext app)
     {
         foreach (var genre in app.AppGenres)
         {

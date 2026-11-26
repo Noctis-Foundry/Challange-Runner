@@ -12,6 +12,7 @@ using GameRandom.Scripts.RollGameSystem.GenerateGames;
 using GameRandom.Scripts.Service;
 using GameRandom.Scripts.StartupLogic;
 using GameRandom.Scripts.SteamSDK.SteamsContexts;
+using GameRandom.Scripts.SteamSDK.SteamWebAPI.UrlData;
 using GameRandom.Scripts.WindowServices.ErrorServiceSystem;
 
 namespace GameRandom.Scripts.SteamSDK.SteamWebAPI;
@@ -22,13 +23,6 @@ public class SteamWebApi : ISteamWebService
 
     IUserOwnerGames _ownerGames = new UserOwnedGames();
     IProfileSummary _profileSummary = new UserProfileSummary();
-    
-    private Dictionary<SteamWebInterfaces, string> _urlExample //TODO load from json file
-        = new()
-    {
-        [SteamWebInterfaces.GetPlayerSummaries] = "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/",
-        [SteamWebInterfaces.GetOwnedGames] = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/",
-    };
     
     public SteamWebApi()
     {
@@ -46,40 +40,22 @@ public class SteamWebApi : ISteamWebService
     public async Task<SteamProfile?> GetProfile(ulong steamId64, CancellationToken token = default)
     {
         Logger.Debug($"Try get profile by id: {steamId64}");
+
+        var profileUrlFormat = new ProfileUrlFormat(steamId64);
         
-        return await _profileSummary.GetUserData(GetSteamUrl(steamId64, SteamWebInterfaces.GetPlayerSummaries),
+        return await _profileSummary.GetUserData(SteamApiUrlBuilder.BuildUrl(profileUrlFormat),
             steamId64, token);
     }
 
     public async Task<JsonDocument?> GetOwnedGames(ulong steamId64)
     {
-        return await _ownerGames.GetPlayerLibrary(GetSteamUrl(steamId64, SteamWebInterfaces.GetOwnedGames));
+        var ownedGamesUrlFormat = new OwnedGamesUrlFormat(steamId64);
+        return await _ownerGames.GetPlayerLibrary(SteamApiUrlBuilder.BuildUrl(ownedGamesUrlFormat));
     }
 
     public async Task<GenerateGameStruct> GetGameFromStore(int appId)
     {
         return await _ownerGames.GetAppInfoFromAppId(appId);
-    }
-
-    private string GetSteamUrl(ulong steamId64, SteamWebInterfaces interfaceName)
-    {
-        var exampleUrl = _urlExample[interfaceName];
-        
-        if (string.IsNullOrEmpty(exampleUrl) || steamId64 == 0)
-        {
-            Logger.Error("Invalid url or steamId64");
-            return "";
-        }
-
-        string url = "";
-        
-        if (SteamWebInterfaces.GetPlayerSummaries == interfaceName) 
-            url = $"{exampleUrl}?key={ApiKey}&steamids={steamId64}";
-
-        if (interfaceName == SteamWebInterfaces.GetOwnedGames)
-            url += $"{exampleUrl}?key={ApiKey}&steamid={steamId64}&format=json";
-
-        return url;
     }
 }
 
@@ -100,7 +76,6 @@ public class UserOwnedGames : IUserOwnerGames
     
     public async Task<JsonDocument?> GetPlayerLibrary(string steamApiKey)
     {
-
         try
         {
             var response = await _client.GetAsync(steamApiKey);
@@ -212,14 +187,14 @@ public class UserOwnedGames : IUserOwnerGames
                 categories.Add(c.GetProperty("description").GetString() ?? "");
         }
 
-        return new GenerateGameStruct {StatusCode = GenerationStatusCode.Successes, AppSavedContext = new AppSavedContext
+        return new GenerateGameStruct {StatusCode = GenerationStatusCode.Successes, AppSavedContext = new SteamGameContext
         {
             AppId = appId,
             AppCategories = categories,
             AppDescription = description,
             AppGenres = genres,
             HeaderImage = headerImage,
-            AppName = name,
+            GameName = name,
             AppReleaseYear = releaseYear
         }};
     }
@@ -244,35 +219,28 @@ public class UserProfileSummary : IProfileSummary
     { 
         try
         {
-            var response = await _client.GetAsync(steamUrl, token);
+            var json = await _client.GetStringAsync(steamUrl, token);
 
-            if (!response.IsSuccessStatusCode)
+            if (string.IsNullOrWhiteSpace(json))
             {
-                Logger.Error($"Not find profile json");
+                Logger.Error($"Failed to get user data from url {steamUrl}");
                 return null;
             }
 
-            var json = await response.Content.ReadAsStringAsync(token);
-            var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement.GetProperty("response");
-        
-            var players = root.GetProperty("players");
-            var player = players[0];
-            var playerNickname = player.GetProperty("personaname").ToString();
-            var avatar = player.GetProperty("avatar").ToString();
-            var avatarMedium = player.GetProperty("avatarmedium").ToString();
-            var avatarFull = player.GetProperty("avatarfull").ToString();
-        
-            var profileCtx = new SteamProfile
+            var options = new JsonSerializerOptions
             {
-                avatar32x32 = avatar,
-                avatar64x64 = avatarMedium,
-                avatar184x184 = avatarFull,
-                nickname = playerNickname,
-                MemberID = userId,
+                PropertyNameCaseInsensitive = true,
             };
-        
-            return profileCtx;
+            
+            var steamProfile = JsonSerializer.Deserialize<SteamProfile>(json, options);
+
+            if (steamProfile == null)
+            {
+                Logger.Error($"Failed parsing json");
+                return null;
+            }
+            
+            return steamProfile;
         }
         catch (Exception e)
         {

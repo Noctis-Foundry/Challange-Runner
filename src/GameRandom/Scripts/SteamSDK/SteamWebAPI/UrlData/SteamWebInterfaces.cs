@@ -1,4 +1,4 @@
-namespace GameRandom.Scripts.SteamSDK.SteamWebAPI;
+namespace GameRandom.Scripts.SteamSDK.SteamWebAPI.UrlData;
 
 public enum SteamWebInterfaces
 {

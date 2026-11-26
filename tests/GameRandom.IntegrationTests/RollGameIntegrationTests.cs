@@ -40,7 +40,7 @@ public class RollGameIntegrationTests : IDisposable
         Assert.True(_viewModel.AppInfo.Count > 0);
         
         var firstGame = _viewModel.AppInfo.First();
-        Assert.NotNull(firstGame.AppData.AppName);
+        Assert.NotNull(firstGame.AppData.GameName);
         Assert.NotNull(firstGame.ImageBytes);
         Assert.True(firstGame.ImageBytes.Length > 0);
     }

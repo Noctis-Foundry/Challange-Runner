@@ -16,7 +16,7 @@ public class GenerateRandomGame : GenerateStrategyAbstract
         var isIndexUpdated = CalculateArrayIndex(arrayLenght);
 
         if (isIndexUpdated)
-            return ReturnSuccessesCode(rootElement[ElementIndex].Deserialize<AppSavedContext>(JsonSerializerOptions()));
+            return ReturnSuccessesCode(rootElement[ElementIndex].Deserialize<SteamGameContext>(JsonSerializerOptions()));
 
         return ReturnFailedCode(GenerationStatusCode.GenerateNext);
     }

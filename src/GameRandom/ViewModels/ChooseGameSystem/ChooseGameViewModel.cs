@@ -74,11 +74,11 @@ public sealed class ChooseGameViewModel : ViewModelBase
     /// <summary>
     /// Loads game information from saved context and image data.
     /// </summary>
-    /// <param name="appSavedContext">Saved application context data.</param>
+    /// <param name="steamGameContext">Saved application context data.</param>
     /// <param name="imageBytes">Game header image as byte array.</param>
-    public void LoadGameInfo(AppSavedContext appSavedContext, byte[] imageBytes)
+    public void LoadGameInfo(SteamGameContext steamGameContext, byte[] imageBytes)
     {
-        AppInfo = new AppInfo(appSavedContext, imageBytes);
+        AppInfo = new AppInfo(steamGameContext, imageBytes);
     }
 
     /// <summary>

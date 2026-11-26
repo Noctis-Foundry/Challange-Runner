@@ -42,7 +42,7 @@ public abstract class GenerateStrategyAbstract : IDisposable
         return false;
     }
 
-    protected GenerateGameStruct ReturnSuccessesCode(AppSavedContext? appInfo)
+    protected GenerateGameStruct ReturnSuccessesCode(SteamGameContext? appInfo)
     {
         return new GenerateGameStruct { AppSavedContext = appInfo, StatusCode = GenerationStatusCode.Successes};
     }
